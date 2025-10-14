@@ -1,0 +1,145 @@
+import Logger from '../utils/logger';
+
+/**
+ * LogService class to handle logging with different levels and outputs
+ * Supports console logging and file logging
+ * Log levels: debug, info, warn, error, transaction
+ * Example usage:
+ *  import log from '../services/logService';
+ *   log.info("This is an info message", { additional: "data" });
+ *   log.warn("This is a warning message");
+ *   log.error("This is an error message", new Error("Something went wrong"));
+ *   log.transaction("User purchased item", { itemId: 123, amount: 49.99 });
+ */
+class LogService {
+  isProduction: boolean;
+  logLevel: string;
+  enableConsole: boolean;
+  enableApiLogging: boolean;
+  levels: { [key: string]: number };
+  fileLogger: typeof Logger; // Add file logger instance
+
+  constructor() {
+    this.isProduction = process.env.NODE_ENV === "production";
+    this.logLevel = process.env.NEXT_PUBLIC_LOG_LEVEL || "info";
+    this.enableConsole = process.env.NEXT_PUBLIC_CONSOLE_LOGS !== "false";
+    this.enableApiLogging = process.env.NEXT_PUBLIC_API_LOGGING !== "false";
+    this.fileLogger = Logger; // Use Logger directly if it's a singleton or static utility
+
+    this.levels = {
+      debug: 0,
+      info: 1,
+      warn: 2,
+      error: 3,
+      transaction: 4,
+    };
+  }
+
+  /**
+   * Determine if a log level should be displayed
+   */
+  shouldLog(level: keyof typeof this.levels) {
+    if (!this.levels.hasOwnProperty(level)) return false;
+    return this.levels[level] >= this.levels[this.logLevel];
+  }
+
+  /**
+   * Format timestamp for logs
+   */
+  getTimestamp() {
+    const timestamp = new Date().toLocaleString("en-US", { timeZone: "Asia/Manila" });
+    const date = new Date(timestamp);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    const hours = String(date.getHours()).padStart(2, "0");
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+    const seconds = String(date.getSeconds()).padStart(2, "0");
+    return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
+  }
+
+  /**
+   * Main logging method that handles both console and file logging
+   */
+  async log(level: keyof typeof this.levels, message: string, data: any = null) {
+    if (!this.shouldLog(level)) return;
+
+    const timestamp = this.getTimestamp();
+
+    // File logging - always log to file
+    switch (level) {
+      case "debug":
+      case "info":
+        this.fileLogger.info(message, data);
+        break;
+      case "warn":
+        this.fileLogger.warn(message, data);
+        break;
+      case "error":
+        this.fileLogger.error(message, data);
+        break;
+      case "transaction":
+        this.fileLogger.transaction(message, data);
+        break;
+    }
+
+    // Console logging
+    if (this.enableConsole) {
+      const prefix = `[${timestamp}] [${(level as string).toUpperCase()}]`;
+
+      switch (level) {
+        case "error":
+          console.error(prefix, message, data);
+          break;
+        case "warn":
+          console.warn(prefix, message, data);
+          break;
+        case "transaction":
+          console.info(`${prefix} 💰`, message, data);
+          break;
+        default:
+          console.log(prefix, message, data);
+      }
+    }
+  }
+
+  /**
+   * Debug level logging - only shown in development
+   */
+  debug(message: string, data: any = null) {
+    if (!this.isProduction || this.logLevel === "debug") {
+      return this.log("debug", message, data);
+    }
+  }
+
+  /**
+   * Information level logging
+   */
+  info(message: string, data: any = null) {
+    return this.log("info", message, data);
+  }
+
+  /**
+   * Warning level logging
+   */
+  warn(message: string, data: any = null) {
+    return this.log("warn", message, data);
+  }
+
+  /**
+   * Error level logging
+   */
+  error(message: string, data: any = null) {
+    return this.log("error", message, data);
+  }
+
+  /**
+   * Transaction logging for important business events
+   */
+  transaction(message: string, data: any = null) {
+    return this.log("transaction", message, data);
+  }
+}
+
+const log = new LogService();
+export default log;

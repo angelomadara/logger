@@ -3,7 +3,7 @@ import path from "path";
 
 interface methodParams{
   level: string;
-  message: string;
+  message?: string;
   data?: any;
 }
 
@@ -29,12 +29,15 @@ class Logger {
     return path.join(this.logDir, fileName);
   }
 
-  createLogObject({level, message, data = null}: methodParams) {
-    const timestamp = new Date().toLocaleString("en-US", { timeZone: "Asia/Manila" });
+  createLogObject({ level, message, data = null }: methodParams) {
+    const now = new Date();
+    // const timestamp = now.toLocaleString("en-US", { timeZone: "Asia/Manila" });
+    const timestamp = `${now.toISOString().split('T')[0]} ${now.toTimeString().split(' ')[0]} (UTC${now.getTimezoneOffset() > 0 ? '-' : '+'}${Math.abs(now.getTimezoneOffset() / 60)})`;
+
     const logObject: { timestamp: string; level: string; message: string; data?: any } = {
       timestamp,
       level,
-      message,
+      message: message ?? "",
     };
 
     if (data !== null && data !== undefined) {
@@ -79,23 +82,35 @@ class Logger {
     }
   }
 
-  info({message, data = null}: {message: string, data?: any}) {
+  info(message:string, data:any = null) {
     this.writeLog({level: "INFO", message, data});
   }
 
-  warn({message, data = null}: {message: string, data?: any}) {
+  warn(message:string, data:any = null) {
     this.writeLog({level: "WARN", message, data});
   }
 
-  error({message, data = null}: {message: string, data?: any}) {
-    this.writeLog({level: "ERROR", message, data});
+  error(message:string, data:any = null) {
+    // If data is an Error object, extract useful information
+    if (data instanceof Error) {
+      const errorData = {
+        name: data.name,
+        message: data.message,
+        stack: data.stack
+      };
+      this.writeLog({level: "ERROR", message, data: errorData});
+    } else {
+      this.writeLog({level: "ERROR", message, data});
+    }
   }
 
-  transaction({message, data = null}: {message: string, data?: any}) {
+  transaction(message:string, data:any = null) {
     this.writeLog({level: "TRANSACTION", message, data});
   }
 }
 
 // Create a singleton instance
 const logger = new Logger();
+// Export both the class and the singleton instance
+export { Logger };
 export default logger;
