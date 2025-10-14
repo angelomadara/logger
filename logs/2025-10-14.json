@@ -1,0 +1,36 @@
+[
+  {
+    "timestamp": "10/14/2025, 8:54:14 AM",
+    "level": "INFO",
+    "message": "Logger initialized",
+    "data": {
+      "user": "admin"
+    }
+  },
+  {
+    "timestamp": "10/14/2025, 8:54:14 AM",
+    "level": "WARN",
+    "message": "This is a warning message",
+    "data": {
+      "user": "admin"
+    }
+  },
+  {
+    "timestamp": "10/14/2025, 8:54:14 AM",
+    "level": "ERROR",
+    "message": "This is an error message",
+    "data": {
+      "errorCode": 123,
+      "user": "admin"
+    }
+  },
+  {
+    "timestamp": "10/14/2025, 8:54:14 AM",
+    "level": "TRANSACTION",
+    "message": "Transaction completed",
+    "data": {
+      "transactionId": "abc-123",
+      "user": "admin"
+    }
+  }
+]
