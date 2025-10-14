@@ -69,6 +69,14 @@ class LogService {
     // File logging - always log to file
     switch (level) {
       case "debug":
+        this.fileLogger.debug(message, data);
+        break;
+      case "trace":
+        this.fileLogger.trace(message, data);
+        break;
+      case "fatal":
+        this.fileLogger.fatal(message, data);
+        break;
       case "info":
         this.fileLogger.info(message, data);
         break;
@@ -80,6 +88,9 @@ class LogService {
         break;
       case "transaction":
         this.fileLogger.transaction(message, data);
+        break;
+      default:
+        this.fileLogger.info(message, data);
         break;
     }
 
@@ -101,6 +112,20 @@ class LogService {
           console.log(prefix, message, data);
       }
     }
+  }
+
+  /**
+   * Fatal level logging - critical errors that require immediate attention
+   */
+  fatal(message: string, data: any = null) {
+    return this.log("fatal", message, data);
+  }
+
+  /**
+   * Trace level logging - detailed information for debugging
+   */
+  trace(message: string, data: any = null) {
+    return this.log("trace", message, data);
   }
 
   /**
