@@ -1,0 +1,25 @@
+{
+  "name": "logger",
+  "version": "1.0.0",
+  "description": "creates a log file for convenience",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@gitlab.com/personal-kind/logger.git"
+  },
+  "keywords": [
+    "console",
+    "log",
+    "level",
+    "up"
+  ],
+  "author": "oleg madara",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://gitlab.com/personal-kind/logger/issues"
+  },
+  "homepage": "https://gitlab.com/personal-kind/logger#readme"
+}
