@@ -7,7 +7,6 @@ interface methodParams{
   data?: any;
 }
 
-
 class Logger {
   private logDir: string;
 
@@ -20,12 +19,36 @@ class Logger {
     if (!fs.existsSync(this.logDir)) {
       fs.mkdirSync(this.logDir, { recursive: true });
     }
+    
+    // Create levels directory and subdirectories for each level
+    const levelsDir = path.join(this.logDir, "levels");
+    if (!fs.existsSync(levelsDir)) {
+      fs.mkdirSync(levelsDir, { recursive: true });
+    }
+    
+    const levelTypes = ['info', 'warn', 'error', 'transaction', 'debug', 'fatal', 'trace'];
+    levelTypes.forEach(level => {
+      const levelDir = path.join(levelsDir, level);
+      if (!fs.existsSync(levelDir)) {
+        fs.mkdirSync(levelDir, { recursive: true });
+      }
+    });
   }
 
-  getLogFilePath() {
+  getLogFilePath(level?: string) {
     const date = new Date();
-    // Changed format to YYYY-MM-DD
-    const fileName = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, "0")}-${date.getDate().toString().padStart(2, "0")}.json`;
+    const dateStr = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, "0")}-${date.getDate().toString().padStart(2, "0")}`;
+    
+    // If level is provided, create file in the levels/[level] directory
+    if (level) {
+      // Extract clean level name from emoji-prefixed level (e.g., "ℹ️ INFO" -> "info")
+      const cleanLevel = level.includes(' ') ? level.split(' ')[1]?.toLowerCase() : level.toLowerCase();
+      const fileName = `${dateStr}.json`;
+      return path.join(this.logDir, "levels", cleanLevel, fileName);
+    }
+    
+    // General log file stays in the main logs directory
+    const fileName = `${dateStr}.json`;
     return path.join(this.logDir, fileName);
   }
 
@@ -49,28 +72,16 @@ class Logger {
 
   writeLog({level, message, data = null}: methodParams) {
     try {
-      const logFilePath = this.getLogFilePath();
+      // Write to level-specific file
+      const levelLogFilePath = this.getLogFilePath(level);
+      // Also write to general log file
+      const generalLogFilePath = this.getLogFilePath();
+      
       const logObject = this.createLogObject({ level, message, data });
 
-      // Read existing logs or create empty array
-      let logs = [];
-      if (fs.existsSync(logFilePath)) {
-        try {
-          const fileContent = fs.readFileSync(logFilePath, "utf8");
-          if (fileContent.trim()) {
-            logs = JSON.parse(fileContent);
-          }
-        } catch (parseError) {
-          console.error("Error parsing existing log file, creating new array:", parseError);
-          logs = [];
-        }
-      }
-
-      // Add new log object
-      logs.push(logObject);
-
-      // Write back to file
-      fs.writeFileSync(logFilePath, JSON.stringify(logs, null, 2));
+      // Write to both files
+      this.writeToFile(levelLogFilePath, logObject);
+      this.writeToFile(generalLogFilePath, logObject);
 
       // Also log to console in development
       if (process.env.NODE_ENV === "development") {
@@ -82,15 +93,37 @@ class Logger {
     }
   }
 
-  info(message:string, data:any = null) {
-    this.writeLog({level: "INFO", message, data});
+  private writeToFile(filePath: string, logObject: any) {
+    // Read existing logs or create empty array
+    let logs = [];
+    if (fs.existsSync(filePath)) {
+      try {
+        const fileContent = fs.readFileSync(filePath, "utf8");
+        if (fileContent.trim()) {
+          logs = JSON.parse(fileContent);
+        }
+      } catch (parseError) {
+        console.error("Error parsing existing log file, creating new array:", parseError);
+        logs = [];
+      }
+    }
+
+    // Add new log object
+    logs.push(logObject);
+
+    // Write back to file
+    fs.writeFileSync(filePath, JSON.stringify(logs, null, 2));
   }
 
-  warn(message:string, data:any = null) {
-    this.writeLog({level: "WARN", message, data});
+  info(message:string, data: any = null) {
+    this.writeLog({level: "ℹ️ INFO", message, data});
   }
 
-  error(message:string, data:any = null) {
+  warn(message:string, data: any = null) {
+    this.writeLog({level: "⚠️ WARN", message, data});
+  }
+
+  error(message:string, data: any = null) {
     // If data is an Error object, extract useful information
     if (data instanceof Error) {
       const errorData = {
@@ -98,14 +131,26 @@ class Logger {
         message: data.message,
         stack: data.stack
       };
-      this.writeLog({level: "ERROR", message, data: errorData});
+      this.writeLog({level: "❌ ERROR", message, data: errorData});
     } else {
-      this.writeLog({level: "ERROR", message, data});
+      this.writeLog({level: "❌ ERROR", message, data});
     }
   }
 
-  transaction(message:string, data:any = null) {
-    this.writeLog({level: "TRANSACTION", message, data});
+  debug(message:string, data: any = null) {
+    this.writeLog({level: "🐛 DEBUG", message, data});
+  }
+
+  fatal(message: string, data: any = null) { 
+    this.writeLog({level: "💀 FATAL", message, data});
+  }
+
+  trace(message: string, data: any = null) {
+    this.writeLog({ level: "🔍 TRACE", message, data });
+  }
+
+  transaction(message:string, data: any = null) {
+    this.writeLog({level: "💳 TRANSACTION", message, data});
   }
 }
 

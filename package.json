@@ -1,7 +1,7 @@
 {
-  "name": "logger",
+  "name": "js-log",
   "version": "1.0.0",
-  "description": "creates a log file for convenience",
+  "description": "creates a log file for convenience, even stack trace and more, and to learn about your code execution flow",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
