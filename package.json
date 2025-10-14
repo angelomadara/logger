@@ -2,8 +2,13 @@
   "name": "logger",
   "version": "1.0.0",
   "description": "creates a log file for convenience",
-  "main": "index.js",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist/**/*"],
   "scripts": {
+    "build": "tsc",
+    "dev": "ts-node src/index.ts",
+    "prepublishOnly": "npm run build",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -21,5 +26,10 @@
   "bugs": {
     "url": "https://gitlab.com/personal-kind/logger/issues"
   },
-  "homepage": "https://gitlab.com/personal-kind/logger#readme"
+  "homepage": "https://gitlab.com/personal-kind/logger#readme",
+  "devDependencies": {
+    "@types/node": "^24.7.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
 }
